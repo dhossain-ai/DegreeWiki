@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro'
 import PublicNav from '../components/public/PublicNav.astro'
 import PublicFooter from '../components/public/PublicFooter.astro'
 import PublicChatWidget from '../components/ai/PublicChatWidget.astro'
+import AnalyticsConsent from '../components/public/AnalyticsConsent.astro'
 
 interface Props {
   title?: string
@@ -24,6 +25,13 @@ const {
 } = Astro.props
 
 const pathname = Astro.url.pathname
+const pagePath = pathname.replace(/\/$/, '') || '/'
+const publicAnalyticsPath = /^\/(?:about|privacy|terms|disclaimer|(?:destinations|programs|universities|scholarships|guides)(?:\/[a-z0-9-]+)?)?$/
+const analyticsLocation = import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ENABLED === 'true' &&
+  !noindex && canonical === `https://degreewiki.com${pagePath}` &&
+  publicAnalyticsPath.test(pagePath) && pagePath !== '/programs/compare'
+  ? canonical
+  : undefined
 const showPublicChat =
   pathname === '/' ||
   pathname.startsWith('/destinations') ||
@@ -38,7 +46,9 @@ const showPublicChat =
     <main class="flex-1">
       <slot />
     </main>
-    <PublicFooter />
+    <PublicFooter>
+      {analyticsLocation && <AnalyticsConsent pageLocation={analyticsLocation} />}
+    </PublicFooter>
     {showPublicChat && <PublicChatWidget currentPath={pathname} />}
   </div>
 </BaseLayout>

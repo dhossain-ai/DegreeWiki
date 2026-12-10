@@ -82,10 +82,11 @@ const footerCols = [
       <span class="text-[12.5px] text-[#7d8fae]">
         &copy; {year} DegreeWiki. Independent education search — not affiliated with listed universities.
       </span>
-      <div class="flex gap-5">
+      <div class="flex flex-wrap gap-5">
         <a href="/privacy"    class="text-[12.5px] text-[#9fb3d1] no-underline hover:text-white transition-colors">Privacy</a>
         <a href="/terms"      class="text-[12.5px] text-[#9fb3d1] no-underline hover:text-white transition-colors">Terms</a>
         <a href="/disclaimer" class="text-[12.5px] text-[#9fb3d1] no-underline hover:text-white transition-colors">Disclaimer</a>
+        <slot />
       </div>
     </div>
 

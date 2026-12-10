@@ -134,6 +134,21 @@ Do not use Vercel-only services:
 - Vercel Edge Config
 - Vercel-specific image optimization
 
+## Public Web Analytics
+
+DegreeWiki uses Google tag `GTM-KSPG2ZBW` with GA4 destination `G-FQFQTNJWHE`. The published tag already references this destination. The public layout allows analytics on the homepage, published catalog and guide pages, and public information pages on `https://degreewiki.com`. Pages with a query or fragment are skipped. Admin, authentication, account, contributor application, program comparison, and Fit Finder pages are excluded.
+
+The first-party consent controls remember the choice in browser storage. The page loads the tag only after opt-in. The tag sends one initial `page_view` with a canonical URL and a fixed referrer of `https://degreewiki.com/` in place of the visitor's actual referrer. Withdrawal disables GA4 immediately, clears its first-party cookies, and reloads the document. The Supabase analytics tables are unaffected.
+
+Before enabling analytics in a Cloudflare production build:
+
+1. In Google tag settings for `GTM-KSPG2ZBW`, confirm `G-FQFQTNJWHE` is the only destination. Disable user-provided data collection, automatic event detection for form interactions and other optional events, and any automatic collection of user IDs or account attributes. Keep ad signals and personalization disabled and remove any advertising tags or destinations.
+2. In the GA4 web stream, disable Enhanced Measurement, including page views based on browser history, site search, outbound clicks, form interactions, and other automatic interactions. Keep the tag's initial `page_view` as the sole page-view source. Inspect the published tag settings before proceeding.
+3. Set `PUBLIC_GOOGLE_ANALYTICS_ENABLED=true` **at build time**, rebuild, and deploy. The flag defaults to off because the existing published tag enables automatic event and user-provided data collection. Keep previews on the default setting. The client also checks the canonical origin.
+4. With a fresh browser session, check that opting in on a public page produces exactly one `page_view` in GA4 DebugView. Inspect the request for the canonical URL and verify that it contains no actual referrer, user data, or interaction details. Verify no Google analytics traffic on decline, after withdrawal, and on excluded routes.
+
+See Google's [consent mode overview](https://developers.google.com/tag-platform/security/concepts/consent-mode), [Google tag settings](https://support.google.com/tagmanager/answer/12131703), and [page-view documentation](https://developers.google.com/analytics/devguides/collection/ga4/views).
+
 ## Database Architecture
 
 Supabase PostgreSQL is the source of truth.
